@@ -1,10 +1,11 @@
 package internal
 
 import (
-	"github.com/mihai-valentin/polyroll/internal/resource"
 	"os"
 	"reflect"
 	"testing"
+
+	"github.com/mihai-valentin/polyroll/internal/resource"
 )
 
 func TestReadConfigFromFile(t *testing.T) {
@@ -12,12 +13,11 @@ func TestReadConfigFromFile(t *testing.T) {
 		yamlConfig := `
             elasticsearch:
               host: "hots/"
-              basicAuthToken: "token"
         `
 
 		expected := &Config{
 			ElkHost:        "hots/",
-			AuthToken:      "token",
+			AuthToken:      "",
 			IlmPolicies:    []*resource.IlmPolicy{},
 			IndexTemplates: []*resource.IndexTemplate{},
 		}
@@ -81,14 +81,14 @@ func TestReadConfigFromFile(t *testing.T) {
             elasticsearch:
               host: "host"
               basicAuthToken: "token"
-            
+
             policies:
               foo:
                 phases:
                   warm: 1
                   cold: 30
                   delete: 60
-            
+
             templates:
               template-foo:
                 policy: "foo"
@@ -170,7 +170,7 @@ func TestReadConfigFromFile(t *testing.T) {
 		}
 	})
 
-	t.Run("Config without basicAuthToken parameter", func(t *testing.T) {
+	t.Run("Config with empty basicAuthToken value", func(t *testing.T) {
 
 		yamlConfig := `
             elasticsearch:
@@ -188,8 +188,8 @@ func TestReadConfigFromFile(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if _, err := ReadConfigFromFile(tmpFile.Name()); err == nil {
-			t.Fatal("empty basicAuthToken value should fail")
+		if _, err := ReadConfigFromFile(tmpFile.Name()); err != nil {
+			t.Fatal("empty basicAuthToken value should pass")
 		}
 	})
 
@@ -198,14 +198,14 @@ func TestReadConfigFromFile(t *testing.T) {
             elasticsearch:
               host: "host"
               basicAuthToken: "token"
-            
+
             policies:
               foo:
                 phases:
                   warm: 1
                   cold: 30
                   delete: 60
-            
+
             templates:
               template-foo:
                 policy: "foo"
@@ -232,14 +232,14 @@ func TestReadConfigFromFile(t *testing.T) {
             elasticsearch:
               host: "host"
               basicAuthToken: "token"
-            
+
             policies:
               foo:
                 phases:
                   warm: 1
                   cold: 30
                   delete: 60
-            
+
             templates:
               template-foo:
                 policy: "undefined-policy"
