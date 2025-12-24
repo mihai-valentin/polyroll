@@ -3,10 +3,11 @@ package internal
 import (
 	"errors"
 	"fmt"
-	"github.com/mihai-valentin/polyroll/internal/resource"
-	"gopkg.in/yaml.v3"
 	"os"
 	"strings"
+
+	"github.com/mihai-valentin/polyroll/internal/resource"
+	"gopkg.in/yaml.v3"
 )
 
 type Config struct {
@@ -60,10 +61,6 @@ func isConfigSchemaValid(schema yamlConfigSchema) (bool, error) {
 		return false, errors.New("empty ELK host value")
 	}
 
-	if schema.Elasticsearch["basicAuthToken"] == "" {
-		return false, errors.New("empty ELK auth token value")
-	}
-
 	for templateName, templateConfig := range schema.Templates {
 		if len(templateConfig.Patterns) == 0 {
 			return false, errors.New(fmt.Sprintf("index template [%s] has empty patterns list",
@@ -85,9 +82,12 @@ func isConfigSchemaValid(schema yamlConfigSchema) (bool, error) {
 func buildFromSchema(ycs yamlConfigSchema) *Config {
 	c := &Config{
 		ElkHost:        normalizeElkHostValue(ycs.Elasticsearch["host"]),
-		AuthToken:      ycs.Elasticsearch["basicAuthToken"],
 		IlmPolicies:    []*resource.IlmPolicy{},
 		IndexTemplates: []*resource.IndexTemplate{},
+	}
+
+	if ycs.Elasticsearch["basicAuthToken"] != "" {
+		c.AuthToken = ycs.Elasticsearch["basicAuthToken"]
 	}
 
 	for name, config := range ycs.Polices {

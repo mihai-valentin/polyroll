@@ -2,10 +2,11 @@ package elk
 
 import (
 	"bytes"
-	"github.com/mihai-valentin/polyroll/internal/resource"
 	"io"
 	"net/http"
 	"testing"
+
+	"github.com/mihai-valentin/polyroll/internal/resource"
 )
 
 type MockedClient struct {
@@ -29,6 +30,24 @@ func TestElkClient_CreateOrUpdateIlmPolicy(t *testing.T) {
 		baseURL:    "localhost/",
 		authToken:  "token",
 	}
+
+	elkClientWithMockedClientWithoutAuthToken := Client{
+		HttpClient: &MockedClient{},
+		baseURL:    "localhost/",
+	}
+
+	t.Run("Make client call without auth token", func(t *testing.T) {
+		policy := &resource.IlmPolicy{
+			Name:   "test-policy",
+			Warm:   1,
+			Cold:   2,
+			Delete: 3,
+		}
+
+		if err := elkClientWithMockedClientWithoutAuthToken.CreateOrUpdateIlmPolicy(policy); err != nil {
+			t.Fatalf("Create policy failed: %v", err)
+		}
+	})
 
 	t.Run("Create new ILM policy", func(t *testing.T) {
 		policy := &resource.IlmPolicy{

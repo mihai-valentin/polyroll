@@ -5,10 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/mihai-valentin/polyroll/internal/resource"
 	"io"
 	"net/http"
 	"time"
+
+	"github.com/mihai-valentin/polyroll/internal/resource"
 )
 
 const createOrUpdateIlmPolicyEndpoint = "_ilm/policy/"
@@ -68,7 +69,10 @@ func (c *Client) putResource(endpoint string, schema any) error {
 func (c *Client) do(req *http.Request) (*http.Response, error) {
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Basic "+c.authToken)
+
+	if c.authToken != "" {
+		req.Header.Set("Authorization", "Basic "+c.authToken)
+	}
 
 	resp, err := c.HttpClient.Do(req)
 	if err != nil {
